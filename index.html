@@ -1,0 +1,1158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Model Intelligence Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0D1117;
+      --card: #161B22;
+      --border: #30363D;
+      --primary: #58A6FF;
+      --secondary: #F0B429;
+      --success: #3FB950;
+      --danger: #F85149;
+      --text: #E6EDF3;
+      --muted: #9AA7B2;
+      --glow: rgba(88, 166, 255, 0.25);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Space Grotesk", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(1200px 600px at 80% -10%, rgba(88,166,255,0.15), transparent 60%),
+                  radial-gradient(900px 500px at 10% -20%, rgba(240,180,41,0.15), transparent 55%),
+                  var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 32px 28px 120px;
+    }
+
+    header {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: clamp(28px, 3vw, 40px);
+      margin: 0;
+      letter-spacing: 0.3px;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(22, 27, 34, 0.8);
+      color: var(--secondary);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      width: fit-content;
+    }
+
+    .filter-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(13, 17, 23, 0.85);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+      margin-bottom: 24px;
+    }
+
+    .filter-content {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: 1fr;
+    }
+
+    .toggle-row, .provider-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .toggle-btn, .provider-pill, .activity-tab {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .toggle-btn.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary), 0 0 18px var(--glow);
+      background: rgba(88, 166, 255, 0.12);
+    }
+
+    .toggle-btn.inactive { opacity: 0.4; }
+
+    .provider-pill.active {
+      background: rgba(240, 180, 41, 0.14);
+      border-color: var(--secondary);
+      color: var(--secondary);
+    }
+
+    .grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .hero-grid {
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+
+    .section h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+      letter-spacing: 0.3px;
+    }
+
+    .activity-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .activity-tab.active {
+      background: rgba(88, 166, 255, 0.2);
+      border-color: var(--primary);
+    }
+
+    .cost-callout {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px dashed rgba(88,166,255,0.4);
+      color: var(--primary);
+      font-size: 12px;
+    }
+
+    .model-grid {
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+
+    .model-card {
+      position: relative;
+      padding: 18px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: linear-gradient(145deg, rgba(22,27,34,0.96), rgba(22,27,34,0.7));
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+      overflow: hidden;
+    }
+
+    .model-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(88,166,255,0.5);
+      box-shadow: 0 16px 35px rgba(0,0,0,0.35);
+    }
+
+    .model-card .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .model-card h3 {
+      margin: 10px 0 6px;
+      font-size: 18px;
+    }
+
+    .model-card p {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .tagline {
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .bestfor {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .bestfor span {
+      padding: 4px 8px;
+      border-radius: 10px;
+      background: rgba(88, 166, 255, 0.1);
+      border: 1px solid rgba(88,166,255,0.2);
+    }
+
+    .score-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 12px;
+    }
+
+    .score-row .score {
+      background: rgba(13,17,23,0.7);
+      border: 1px solid var(--border);
+      padding: 8px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .score strong { display: block; font-size: 15px; color: var(--primary); }
+
+    .reputation {
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(63,185,80,0.2), rgba(63,185,80,0.9));
+      margin-top: 10px;
+    }
+
+    .age-badge {
+      padding: 4px 8px;
+      font-size: 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--secondary);
+    }
+
+    .section-subtitle {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .sentiment-list .sentiment-item {
+      margin-bottom: 12px;
+    }
+
+    .sentiment-bar {
+      height: 10px;
+      background: rgba(13,17,23,0.7);
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .sentiment-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--danger), var(--secondary), var(--success));
+      transition: width 1s ease;
+    }
+
+    .community-card {
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(13,17,23,0.65);
+    }
+
+    .community-card em {
+      color: var(--text);
+      display: block;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .tag-green { color: var(--success); border-color: rgba(63,185,80,0.4); }
+    .tag-red { color: var(--danger); border-color: rgba(248,81,73,0.4); }
+
+    .detail-panel {
+      position: fixed;
+      top: 0;
+      right: -420px;
+      width: 400px;
+      height: 100vh;
+      background: #0F141B;
+      border-left: 1px solid var(--border);
+      z-index: 50;
+      padding: 24px;
+      overflow-y: auto;
+      transition: right 0.35s ease;
+    }
+
+    .detail-panel.open { right: 0; }
+
+    .detail-panel h3 { margin: 0 0 6px; }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 12, 0.6);
+      backdrop-filter: blur(2px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      z-index: 40;
+    }
+
+    .overlay.show { opacity: 1; pointer-events: auto; }
+
+    .close-btn {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      border: none;
+      background: rgba(88,166,255,0.1);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .detail-list {
+      margin-top: 12px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .detail-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(13,17,23,0.7);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .detail-bar span {
+      display: block;
+      height: 100%;
+      background: var(--primary);
+    }
+
+    .sticky-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 10px 20px;
+      background: rgba(13,17,23,0.9);
+      border-top: 1px solid var(--border);
+      display: none;
+      z-index: 30;
+    }
+
+    .sticky-footer.show { display: block; }
+
+    .footer-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(13,17,23,0.7);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .footer-bar span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+    }
+
+    @media (max-width: 1100px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .detail-panel { width: 100%; }
+    }
+
+    @media (max-width: 720px) {
+      .container { padding: 24px 18px 120px; }
+      .score-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="filter-bar">
+    <div class="container filter-content">
+      <div class="toggle-row" id="modelToggle"></div>
+      <div class="provider-row" id="providerFilters"></div>
+    </div>
+  </div>
+
+  <div class="container">
+    <header>
+      <span class="badge">Last Updated · Feb 2026</span>
+      <h1>AI Model Intelligence Hub</h1>
+      <p>Benchmarks · Costs · Community · Compare</p>
+    </header>
+
+    <section class="grid hero-grid">
+      <div class="section">
+        <h2>Cost by Activity</h2>
+        <div class="section-subtitle">Compare real-world workloads, sorted from cheapest to premium. Costs are per activity unit.</div>
+        <div class="activity-tabs" id="activityTabs"></div>
+        <canvas id="costChart" height="240"></canvas>
+        <div class="cost-callout">Claude Max $200/mo covers all Claude usage</div>
+      </div>
+      <div class="section" id="radarWall">
+        <h2>Benchmark Radar</h2>
+        <div class="section-subtitle">SWE-bench, MMLU, HumanEval, GPQA, Math, Reasoning normalized to 0-100.</div>
+        <div class="grid model-grid" id="radarCards"></div>
+      </div>
+    </section>
+
+    <section class="section" style="margin-top: 22px;">
+      <h2>Sentiment Scores</h2>
+      <div class="section-subtitle">Community perception of quality, speed, cost-efficiency, coding, and multimodal depth.</div>
+      <div class="grid model-grid" id="sentimentCards"></div>
+    </section>
+
+    <section class="section" style="margin-top: 22px;">
+      <h2>Community Voice</h2>
+      <div class="section-subtitle">Real operator notes, strengths, and tradeoffs.</div>
+      <div class="grid model-grid" id="communityCards"></div>
+    </section>
+  </div>
+
+  <div class="overlay" id="overlay"></div>
+  <aside class="detail-panel" id="detailPanel">
+    <button class="close-btn" id="closePanel">✕</button>
+    <div id="detailContent"></div>
+  </aside>
+
+  <div class="sticky-footer" id="compareFooter">
+    <div class="footer-bar" id="compareBar"><span style="width: 65%"></span></div>
+  </div>
+
+  <script>
+    const MODELS = [
+      {
+        id: "opus",
+        name: "Claude Opus 4.6",
+        provider: "Anthropic",
+        color: "#CC785C",
+        tagline: "Most powerful reasoning model",
+        pricing: { input: 15, output: 75, imageGen: null, tts: null },
+        benchmarks: { swe: 80.8, mmlu: 88.7, humaneval: 92.0, gpqa: 74.9, math: 71.1, reasoning: 94 },
+        sentiment: { quality: 97, speed: 52, cost: 18, coding: 95, multimodal: 80 },
+        communityQuotes: [
+          "Best for complex multi-step reasoning — worth every cent for hard problems",
+          "My go-to for strategy docs and investment analysis",
+          "Noticeably smarter than Sonnet on ambiguous problems"
+        ],
+        contextWindow: 200000,
+        outputLimit: 32000,
+        strengths: ["Complex reasoning", "Long documents", "Nuanced writing", "Agentic tasks"],
+        weaknesses: ["Expensive", "Slower than Sonnet", "Overkill for simple tasks"]
+      },
+      {
+        id: "sonnet",
+        name: "Claude Sonnet 4.6",
+        provider: "Anthropic",
+        color: "#58A6FF",
+        tagline: "Best balance of speed and intelligence",
+        pricing: { input: 3, output: 15, imageGen: null, tts: null },
+        benchmarks: { swe: 72.7, mmlu: 87.9, humaneval: 90.2, gpqa: 68.3, math: 67.4, reasoning: 88 },
+        sentiment: { quality: 88, speed: 82, cost: 65, coding: 90, multimodal: 82 },
+        communityQuotes: [
+          "The sweet spot — smart enough for 90% of tasks at a fraction of Opus cost",
+          "My default for coding. Fast, accurate, rarely hallucinates",
+          "Speed-quality ratio is unmatched right now"
+        ],
+        contextWindow: 200000,
+        outputLimit: 64000,
+        strengths: ["Coding", "Speed", "Cost-efficiency", "Tool use"],
+        weaknesses: ["Not as deep as Opus on hard reasoning", "Less creative than Opus"]
+      },
+      {
+        id: "haiku",
+        name: "Claude Haiku 4.5",
+        provider: "Anthropic",
+        color: "#3FB950",
+        tagline: "Ultra-fast, surprisingly capable",
+        pricing: { input: 0.80, output: 4, imageGen: null, tts: null },
+        benchmarks: { swe: 42.0, mmlu: 79.4, humaneval: 81.2, gpqa: 47.8, math: 52.3, reasoning: 72 },
+        sentiment: { quality: 70, speed: 97, cost: 95, coding: 72, multimodal: 65 },
+        communityQuotes: [
+          "Shockingly good for quick tasks — I use it for 60% of my queries now",
+          "Best cheap model for structured output and classification",
+          "Routing simple tasks here saves me 80% on API bills"
+        ],
+        contextWindow: 200000,
+        outputLimit: 8096,
+        strengths: ["Speed", "Cost", "Classification", "Simple queries"],
+        weaknesses: ["Struggles with complex reasoning", "Shorter output limit"]
+      },
+      {
+        id: "gemini-pro",
+        name: "Gemini 2.5 Pro",
+        provider: "Google",
+        color: "#4285F4",
+        tagline: "Google's most capable reasoning model",
+        pricing: { input: 1.25, output: 10, imageGen: null, tts: null },
+        benchmarks: { swe: 63.8, mmlu: 89.8, humaneval: 90.0, gpqa: 84.0, math: 79.4, reasoning: 91 },
+        sentiment: { quality: 91, speed: 61, cost: 72, coding: 82, multimodal: 95 },
+        communityQuotes: [
+          "Smashes GPT-4o on most benchmarks at lower cost — underappreciated",
+          "Best model for multimodal tasks bar none",
+          "1M context window is a game changer for large codebases"
+        ],
+        contextWindow: 1000000,
+        outputLimit: 65536,
+        strengths: ["1M context window", "Multimodal", "Math/reasoning", "Cost vs quality"],
+        weaknesses: ["Slower than Flash", "Occasional verbose outputs", "Less coding community support"]
+      },
+      {
+        id: "gemini-flash",
+        name: "Gemini 2.0 Flash",
+        provider: "Google",
+        color: "#34A853",
+        tagline: "Fastest cheap model with real capability",
+        pricing: { input: 0.10, output: 0.40, imageGen: null, tts: null },
+        benchmarks: { swe: 35.4, mmlu: 81.2, humaneval: 78.5, gpqa: 52.1, math: 60.2, reasoning: 75 },
+        sentiment: { quality: 74, speed: 98, cost: 99, coding: 68, multimodal: 88 },
+        communityQuotes: [
+          "For $0.10/1M tokens it's insane value — borderline unfair to other cheap models",
+          "Fastest inference I've seen. Near-instant for simple tasks.",
+          "Default for all my background/cron jobs — saves 95% vs Sonnet"
+        ],
+        contextWindow: 1000000,
+        outputLimit: 8192,
+        strengths: ["Cheapest capable model", "Extreme speed", "Multimodal", "Huge context"],
+        weaknesses: ["Weaker reasoning than Pro", "Smaller output window"]
+      },
+      {
+        id: "gpt4o",
+        name: "GPT-4o",
+        provider: "OpenAI",
+        color: "#10A37F",
+        tagline: "Reliable multimodal workhorse",
+        pricing: { input: 2.50, output: 10, imageGen: 0.04, tts: 15 },
+        benchmarks: { swe: 38.0, mmlu: 87.2, humaneval: 90.2, gpqa: 53.6, math: 74.6, reasoning: 82 },
+        sentiment: { quality: 83, speed: 80, cost: 58, coding: 82, multimodal: 90 },
+        communityQuotes: [
+          "Still the most reliable for production — OpenAI's track record matters",
+          "Best native multimodal experience with vision + audio",
+          "The safe default when you need something that just works"
+        ],
+        contextWindow: 128000,
+        outputLimit: 16384,
+        strengths: ["Reliability", "Multimodal", "Ecosystem", "Function calling"],
+        weaknesses: ["SWE-bench lags Claude", "More expensive than Gemini Pro", "128k context limit"]
+      },
+      {
+        id: "gpt4o-mini",
+        name: "GPT-4o mini",
+        provider: "OpenAI",
+        color: "#0D9373",
+        tagline: "Cheap OpenAI model with good instruct",
+        pricing: { input: 0.15, output: 0.60, imageGen: null, tts: null },
+        benchmarks: { swe: 23.7, mmlu: 82.0, humaneval: 87.2, gpqa: 40.2, math: 70.2, reasoning: 72 },
+        sentiment: { quality: 72, speed: 91, cost: 94, coding: 70, multimodal: 78 },
+        communityQuotes: [
+          "Great for instruction following and structured output at scale",
+          "Cost per token is hard to beat for OpenAI quality",
+          "Not as strong as Haiku on reasoning but better on instruction tasks"
+        ],
+        contextWindow: 128000,
+        outputLimit: 16384,
+        strengths: ["Instruction following", "Structured output", "Cost", "Speed"],
+        weaknesses: ["Weaker reasoning", "Not for complex tasks"]
+      },
+      {
+        id: "o3",
+        name: "OpenAI o3",
+        provider: "OpenAI",
+        color: "#8957E5",
+        tagline: "SOTA on reasoning, math, and science",
+        pricing: { input: 10, output: 40, imageGen: null, tts: null },
+        benchmarks: { swe: 71.7, mmlu: 91.1, humaneval: 96.7, gpqa: 87.7, math: 96.7, reasoning: 98 },
+        sentiment: { quality: 96, speed: 28, cost: 12, coding: 93, multimodal: 55 },
+        communityQuotes: [
+          "Absolutely destroys every math and science benchmark — nothing comes close",
+          "Use it sparingly — the cost is real but the quality is unreal",
+          "My secret weapon for competitive programming and hard proofs"
+        ],
+        contextWindow: 200000,
+        outputLimit: 100000,
+        strengths: ["Math", "Scientific reasoning", "Complex proofs", "GPQA/competition benchmarks"],
+        weaknesses: ["Very expensive", "Very slow", "No multimodal", "Overkill for most tasks"]
+      },
+      {
+        id: "o4-mini",
+        name: "OpenAI o4-mini",
+        provider: "OpenAI",
+        color: "#6E40C9",
+        tagline: "Fast reasoning at accessible cost",
+        pricing: { input: 1.10, output: 4.40, imageGen: null, tts: null },
+        benchmarks: { swe: 68.1, mmlu: 89.4, humaneval: 92.9, gpqa: 79.6, math: 93.4, reasoning: 92 },
+        sentiment: { quality: 88, speed: 68, cost: 61, coding: 88, multimodal: 50 },
+        communityQuotes: [
+          "Best reasoning-per-dollar model right now — o3 quality at 1/10th the price",
+          "My go-to for hard coding problems where Sonnet struggles",
+          "Surprisingly fast for a reasoning model"
+        ],
+        contextWindow: 200000,
+        outputLimit: 100000,
+        strengths: ["Math", "Coding", "Reasoning", "Cost vs o3"],
+        weaknesses: ["No multimodal", "Slower than Sonnet", "Less creative writing ability"]
+      },
+      {
+        id: "perplexity",
+        name: "Perplexity Sonar Pro",
+        provider: "Perplexity",
+        color: "#20B2AA",
+        tagline: "Web-grounded answers with citations",
+        pricing: { input: 3, output: 15, imageGen: null, tts: null },
+        benchmarks: { swe: 15.0, mmlu: 78.0, humaneval: 71.0, gpqa: 48.0, math: 62.0, reasoning: 70 },
+        sentiment: { quality: 80, speed: 75, cost: 55, coding: 45, multimodal: 40 },
+        communityQuotes: [
+          "The only model that cites its sources by default — research gold",
+          "For news, market data, real-time info: nothing beats it",
+          "Not great for coding but incredible for research and fact-checking"
+        ],
+        contextWindow: 127000,
+        outputLimit: 8000,
+        strengths: ["Real-time web access", "Citations", "Current events", "Research"],
+        weaknesses: ["Weak on coding", "No offline reasoning", "Expensive for what it does"]
+      },
+      {
+        id: "deepseek",
+        name: "DeepSeek R1",
+        provider: "DeepSeek",
+        color: "#FF6B6B",
+        tagline: "Best open-source reasoning model",
+        pricing: { input: 0.55, output: 2.19, imageGen: null, tts: null },
+        benchmarks: { swe: 49.2, mmlu: 90.8, humaneval: 90.6, gpqa: 71.5, math: 97.3, reasoning: 93 },
+        sentiment: { quality: 89, speed: 62, cost: 96, coding: 87, multimodal: 0 },
+        communityQuotes: [
+          "Crushed Western AI benchmarks at a fraction of the cost — industry shock",
+          "Best math model behind o3, at 1/20th the price. Insane.",
+          "Privacy concerns if using their API — self-host for sensitive work"
+        ],
+        contextWindow: 128000,
+        outputLimit: 32768,
+        strengths: ["Math", "Reasoning", "Cost", "Open weights (self-hostable)"],
+        weaknesses: ["No multimodal", "Privacy concerns (Chinese company)", "Slower inference"]
+      },
+      {
+        id: "llama",
+        name: "Llama 3.3 70B",
+        provider: "Meta (via Groq)",
+        color: "#0668E1",
+        tagline: "Fastest open-source, free to self-host",
+        pricing: { input: 0.59, output: 0.79, imageGen: null, tts: null },
+        benchmarks: { swe: 31.0, mmlu: 86.0, humaneval: 88.4, gpqa: 50.2, math: 77.0, reasoning: 78 },
+        sentiment: { quality: 78, speed: 96, cost: 98, coding: 75, multimodal: 0 },
+        communityQuotes: [
+          "Run it locally, no API cost, surprisingly capable for 70B",
+          "Via Groq: fastest inference available, period",
+          "The backbone of most private/enterprise AI stacks"
+        ],
+        contextWindow: 128000,
+        outputLimit: 32768,
+        strengths: ["Free to self-host", "Fast via Groq", "Privacy", "Cost"],
+        weaknesses: ["Weaker than frontier models", "No multimodal", "Setup complexity for local"]
+      }
+    ];
+
+    const ACTIVITIES = {
+      "Conversation": { input: 2000, output: 1000, unit: "per message" },
+      "Deep Research": { input: 10000, output: 5000, unit: "per session" },
+      "Code Session": { input: 50000, output: 5000, unit: "per session" },
+      "Code Review": { input: 8000, output: 2000, unit: "per PR" },
+      "Document Analysis": { input: 30000, output: 3000, unit: "per doc" },
+      "Daily Agent (30 msgs)": { input: 60000, output: 30000, unit: "per day" }
+    };
+
+    const IMAGE_RATES = { "GPT-4o": 0.04, "Gemini": 0.04 };
+    const TTS_RATES = { "OpenAI": 0.015, "Eleven Labs": 0.0003 };
+
+    const providerMap = {
+      "Anthropic": "Anthropic",
+      "Google": "Google",
+      "OpenAI": "OpenAI",
+      "Perplexity": "Other",
+      "DeepSeek": "Other",
+      "Meta (via Groq)": "Other"
+    };
+
+    const bestForTags = [
+      { label: "Reasoning", icon: "🧠" },
+      { label: "Coding", icon: "💻" },
+      { label: "Documents", icon: "📄" },
+      { label: "Web", icon: "🌐" },
+      { label: "Creative", icon: "🎨" },
+      { label: "Budget", icon: "💰" }
+    ];
+
+    const tooltipMap = {
+      opus: "When stakes are highest: complex, multi-step reasoning",
+      sonnet: "Daily driver for coding + analysis at great cost",
+      haiku: "High-volume tasks, fast routing, low cost",
+      "gemini-pro": "Multimodal + giant context for big corp data",
+      "gemini-flash": "Cheap, fast background automation",
+      gpt4o: "Production-safe multimodal workflows",
+      "gpt4o-mini": "Instruction following at scale",
+      o3: "Hard math/science, elite reasoning",
+      "o4-mini": "Reasoning-per-dollar leader",
+      perplexity: "Web grounded answers with citations",
+      deepseek: "Open weights with strong math",
+      llama: "Private inference, fastest open source"
+    };
+
+    const modelAge = {
+      opus: "2 months old",
+      sonnet: "2 months old",
+      haiku: "4 months old",
+      "gemini-pro": "3 months old",
+      "gemini-flash": "5 months old",
+      gpt4o: "8 months old",
+      "gpt4o-mini": "7 months old",
+      o3: "1 month old",
+      "o4-mini": "2 months old",
+      perplexity: "6 months old",
+      deepseek: "3 months old",
+      llama: "4 months old"
+    };
+
+    const providerReputation = {
+      Anthropic: 92,
+      Google: 88,
+      OpenAI: 95,
+      Other: 78
+    };
+
+    const selectedModels = new Set(MODELS.map(m => m.id));
+    let activeProvider = "ALL";
+
+    const numberFormatter = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+
+    const costEfficiency = model => {
+      const score = (model.sentiment.quality * model.sentiment.speed) / Math.max(model.sentiment.cost, 1);
+      return Math.min(100, Math.round((score / 200) * 100));
+    };
+
+    const getBestFor = model => {
+      const tags = [];
+      if (model.sentiment.reasoning > 90 || model.benchmarks.reasoning > 90) tags.push(bestForTags[0]);
+      if (model.sentiment.coding > 85 || model.benchmarks.humaneval > 90) tags.push(bestForTags[1]);
+      if (model.contextWindow >= 200000) tags.push(bestForTags[2]);
+      if (model.id === "perplexity") tags.push(bestForTags[3]);
+      if (model.sentiment.quality > 90) tags.push(bestForTags[4]);
+      if (model.sentiment.cost > 85) tags.push(bestForTags[5]);
+      return tags.slice(0,3);
+    };
+
+    const providerPills = ["ALL", "Anthropic", "Google", "OpenAI", "Other"];
+
+    const modelToggle = document.getElementById("modelToggle");
+    const providerFilters = document.getElementById("providerFilters");
+    const activityTabs = document.getElementById("activityTabs");
+    const radarCards = document.getElementById("radarCards");
+    const sentimentCards = document.getElementById("sentimentCards");
+    const communityCards = document.getElementById("communityCards");
+    const overlay = document.getElementById("overlay");
+    const detailPanel = document.getElementById("detailPanel");
+    const detailContent = document.getElementById("detailContent");
+    const compareFooter = document.getElementById("compareFooter");
+
+    let costChart;
+
+    function renderFilters() {
+      modelToggle.innerHTML = "";
+      const allBtn = document.createElement("button");
+      allBtn.className = "toggle-btn active";
+      allBtn.textContent = "All";
+      allBtn.onclick = () => {
+        const allActive = selectedModels.size === MODELS.length;
+        selectedModels.clear();
+        if (!allActive) MODELS.forEach(m => selectedModels.add(m.id));
+        render();
+      };
+      modelToggle.appendChild(allBtn);
+
+      MODELS.forEach(model => {
+        const btn = document.createElement("button");
+        btn.className = "toggle-btn";
+        btn.textContent = model.name;
+        btn.style.borderColor = model.color;
+        btn.title = tooltipMap[model.id];
+        btn.onclick = () => {
+          if (selectedModels.has(model.id)) selectedModels.delete(model.id);
+          else selectedModels.add(model.id);
+          render();
+        };
+        modelToggle.appendChild(btn);
+      });
+
+      providerFilters.innerHTML = "";
+      providerPills.forEach(provider => {
+        const pill = document.createElement("button");
+        pill.className = "provider-pill" + (provider === activeProvider ? " active" : "");
+        pill.textContent = provider;
+        pill.onclick = () => {
+          activeProvider = provider;
+          render();
+        };
+        providerFilters.appendChild(pill);
+      });
+    }
+
+    function getVisibleModels() {
+      return MODELS.filter(m => selectedModels.has(m.id))
+        .filter(m => activeProvider === "ALL" || providerMap[m.provider] === activeProvider);
+    }
+
+    function renderActivityTabs() {
+      const activities = [...Object.keys(ACTIVITIES), "Image Gen", "TTS"];
+      activityTabs.innerHTML = "";
+      activities.forEach((activity, idx) => {
+        const tab = document.createElement("button");
+        tab.className = "activity-tab" + (idx === 0 ? " active" : "");
+        tab.textContent = activity;
+        tab.onclick = () => {
+          document.querySelectorAll(".activity-tab").forEach(t => t.classList.remove("active"));
+          tab.classList.add("active");
+          updateCostChart(activity);
+        };
+        activityTabs.appendChild(tab);
+      });
+    }
+
+    function calcActivityCost(model, activity) {
+      if (activity === "Image Gen") {
+        if (model.id === "gpt4o") return IMAGE_RATES["GPT-4o"];
+        if (model.id.startsWith("gemini")) return IMAGE_RATES["Gemini"];
+        return null;
+      }
+      if (activity === "TTS") {
+        if (model.id.startsWith("gpt4o")) return (TTS_RATES["OpenAI"] * 1);
+        return null;
+      }
+      const act = ACTIVITIES[activity];
+      const inputCost = (model.pricing.input || 0) * (act.input / 1e6);
+      const outputCost = (model.pricing.output || 0) * (act.output / 1e6);
+      return inputCost + outputCost;
+    }
+
+    function updateCostChart(activity) {
+      const models = getVisibleModels();
+      const costs = models.map(m => ({
+        model: m,
+        cost: calcActivityCost(m, activity)
+      })).filter(c => c.cost !== null);
+
+      costs.sort((a, b) => a.cost - b.cost);
+
+      const labels = costs.map(c => c.model.name);
+      const data = costs.map(c => c.cost);
+      const colors = costs.map(c => c.model.color);
+
+      if (costChart) costChart.destroy();
+
+      costChart = new Chart(document.getElementById("costChart"), {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [{
+            data,
+            backgroundColor: colors,
+            borderRadius: 10,
+            borderSkipped: false
+          }]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => `$${numberFormatter.format(ctx.raw)} ${activity === "Image Gen" ? "per image" : activity === "TTS" ? "per 1k chars" : ACTIVITIES[activity]?.unit || ""}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: "#9AA7B2", callback: v => `$${v}` },
+              grid: { color: "rgba(48,54,61,0.5)" }
+            },
+            y: { ticks: { color: "#E6EDF3" }, grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function buildRadarCard(model) {
+      const card = document.createElement("div");
+      card.className = "model-card";
+      card.style.borderColor = model.color;
+      card.onclick = () => openDetail(model.id);
+
+      const bestTags = getBestFor(model).map(tag => `<span>${tag.icon} ${tag.label}</span>`).join("");
+
+      card.innerHTML = `
+        <div class="meta">
+          <span class="pill" style="border-color:${model.color}; color:${model.color};">${model.provider}</span>
+          <span class="age-badge">${modelAge[model.id]}</span>
+        </div>
+        <h3 title="${tooltipMap[model.id]}">${model.name}</h3>
+        <div class="tagline">${model.tagline}</div>
+        <canvas id="radar-${model.id}" height="160"></canvas>
+        <div class="bestfor">${bestTags}</div>
+        <div class="score-row">
+          <div class="score"><strong class="counter" data-value="${model.contextWindow / 1000}">0</strong>k ctx</div>
+          <div class="score"><strong class="counter" data-value="${model.outputLimit / 1000}">0</strong>k out</div>
+          <div class="score"><strong class="counter" data-value="${costEfficiency(model)}">0</strong>% eff</div>
+        </div>
+        <div class="reputation" style="width:${providerReputation[providerMap[model.provider]]}%;"></div>
+      `;
+      return card;
+    }
+
+    function renderRadarCards() {
+      radarCards.innerHTML = "";
+      const models = getVisibleModels();
+      models.forEach(model => {
+        const card = buildRadarCard(model);
+        radarCards.appendChild(card);
+        buildRadarChart(`radar-${model.id}`, model);
+      });
+    }
+
+    function buildRadarChart(id, model) {
+      const ctx = document.getElementById(id);
+      if (!ctx) return;
+      new Chart(ctx, {
+        type: "radar",
+        data: {
+          labels: ["SWE", "MMLU", "HumanEval", "GPQA", "Math", "Reasoning"],
+          datasets: [{
+            label: model.name,
+            data: [
+              model.benchmarks.swe,
+              model.benchmarks.mmlu,
+              model.benchmarks.humaneval,
+              model.benchmarks.gpqa,
+              model.benchmarks.math,
+              model.benchmarks.reasoning
+            ],
+            backgroundColor: `${model.color}33`,
+            borderColor: model.color,
+            pointBackgroundColor: model.color,
+            borderWidth: 2
+          }]
+        },
+        options: {
+          animation: { duration: 900 },
+          plugins: { legend: { display: false } },
+          scales: {
+            r: {
+              grid: { color: "rgba(48,54,61,0.6)" },
+              angleLines: { color: "rgba(48,54,61,0.6)" },
+              ticks: { display: false },
+              pointLabels: { color: "#E6EDF3", font: { size: 10 } },
+              min: 0,
+              max: 100
+            }
+          }
+        }
+      });
+    }
+
+    function renderSentimentCards() {
+      sentimentCards.innerHTML = "";
+      getVisibleModels().forEach(model => {
+        const card = document.createElement("div");
+        card.className = "model-card";
+        card.style.borderColor = model.color;
+        card.onclick = () => openDetail(model.id);
+        card.innerHTML = `
+          <div class="meta">
+            <span class="pill" style="border-color:${model.color}; color:${model.color};">${model.name}</span>
+            <span class="pill">${model.provider}</span>
+          </div>
+          <p class="section-subtitle">${model.tagline}</p>
+          <div class="sentiment-list">
+            ${Object.entries(model.sentiment).map(([key, value]) => `
+              <div class="sentiment-item">
+                <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+                  <span>${key.toUpperCase()}</span>
+                  <span>${value}</span>
+                </div>
+                <div class="sentiment-bar"><div class="sentiment-fill" style="width:${value}%"></div></div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+        sentimentCards.appendChild(card);
+      });
+    }
+
+    function renderCommunityCards() {
+      communityCards.innerHTML = "";
+      getVisibleModels().forEach(model => {
+        const card = document.createElement("div");
+        card.className = "community-card";
+        card.onclick = () => openDetail(model.id);
+        card.innerHTML = `
+          <strong>${model.name}</strong>
+          ${model.communityQuotes.map(q => `<em>“${q}”</em>`).join("")}
+          <div class="pill-list">
+            ${model.strengths.map(s => `<span class="pill tag-green">${s}</span>`).join("")}
+            ${model.weaknesses.map(w => `<span class="pill tag-red">${w}</span>`).join("")}
+          </div>
+        `;
+        communityCards.appendChild(card);
+      });
+    }
+
+    function openDetail(id) {
+      const model = MODELS.find(m => m.id === id);
+      if (!model) return;
+      detailContent.innerHTML = `
+        <h3>${model.name}</h3>
+        <p class="section-subtitle">${model.tagline}</p>
+        <canvas id="detailRadar" height="220"></canvas>
+        <div class="detail-list">
+          ${Object.entries(model.benchmarks).map(([key, value]) => `
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+                <span>${key.toUpperCase()}</span><span>${value}</span>
+              </div>
+              <div class="detail-bar"><span style="width:${value}%"></span></div>
+            </div>
+          `).join("")}
+        </div>
+        <h4>Context Window</h4>
+        <div class="pill-list">
+          <span class="pill">${numberFormatter.format(model.contextWindow)} tokens</span>
+          <span class="pill">${numberFormatter.format(model.outputLimit)} output</span>
+        </div>
+        <h4>Pricing per Activity</h4>
+        <div class="detail-list">
+          ${Object.keys(ACTIVITIES).map(activity => {
+            const cost = calcActivityCost(model, activity);
+            return `<div style="display:flex; justify-content:space-between; font-size:12px;">
+              <span>${activity}</span><span>$${numberFormatter.format(cost)} ${ACTIVITIES[activity].unit}</span>
+            </div>`;
+          }).join("")}
+        </div>
+        <h4>Community Voice</h4>
+        ${model.communityQuotes.map(q => `<p><em>“${q}”</em></p>`).join("")}
+        <h4>Strengths</h4>
+        <div class="pill-list">${model.strengths.map(s => `<span class="pill tag-green">${s}</span>`).join("")}</div>
+        <h4>Weaknesses</h4>
+        <div class="pill-list">${model.weaknesses.map(w => `<span class="pill tag-red">${w}</span>`).join("")}</div>
+        <h4>Best For</h4>
+        <p>${tooltipMap[model.id]}</p>
+      `;
+      detailPanel.classList.add("open");
+      overlay.classList.add("show");
+      buildRadarChart("detailRadar", model);
+    }
+
+    function closeDetail() {
+      detailPanel.classList.remove("open");
+      overlay.classList.remove("show");
+    }
+
+    document.getElementById("closePanel").onclick = closeDetail;
+    overlay.onclick = closeDetail;
+
+    function animateCounters() {
+      document.querySelectorAll(".counter").forEach(counter => {
+        const target = parseFloat(counter.dataset.value);
+        const duration = 900;
+        const start = performance.now();
+        const step = now => {
+          const progress = Math.min((now - start) / duration, 1);
+          const value = Math.floor(progress * target);
+          counter.textContent = value;
+          if (progress < 1) requestAnimationFrame(step);
+          else counter.textContent = numberFormatter.format(target);
+        };
+        requestAnimationFrame(step);
+      });
+    }
+
+    function updateToggleStates() {
+      const buttons = modelToggle.querySelectorAll(".toggle-btn");
+      buttons.forEach(btn => {
+        const model = MODELS.find(m => m.name === btn.textContent);
+        if (!model) return;
+        const active = selectedModels.has(model.id);
+        btn.classList.toggle("active", active);
+        btn.classList.toggle("inactive", !active);
+      });
+    }
+
+    function updateFooter() {
+      const count = getVisibleModels().length;
+      compareFooter.classList.toggle("show", count >= 2);
+    }
+
+    function render() {
+      renderFilters();
+      updateToggleStates();
+      renderActivityTabs();
+      updateCostChart("Conversation");
+      renderRadarCards();
+      renderSentimentCards();
+      renderCommunityCards();
+      animateCounters();
+      updateFooter();
+    }
+
+    render();
+  </script>
+</body>
+</html>
